@@ -81,7 +81,11 @@ public class AvailabilityController {
                     example = "10:00",
                     required = true
             )
-            @RequestParam("time") @DateTimeFormat(pattern = "HH:mm") LocalTime time,
+            @RequestParam(value = "time", required = false)
+            @DateTimeFormat(pattern = "HH:mm")
+            // Was incorrectly using date-time format
+            String time,
+
 
             @Parameter(
                     description = "Duration in hours (must be 2 or 4)",
@@ -95,7 +99,10 @@ public class AvailabilityController {
                     example = "2"
             )
             @RequestParam(value = "cleaners", required = false) Integer cleanerCount) {
-
-        return availabilityService.checkAvailability(date, time, duration, cleanerCount);
+        LocalTime localTime = null;
+        if (time != null && !time.isEmpty()) {
+            localTime = LocalTime.parse(time);
+        }
+        return availabilityService.checkAvailability(date, localTime, duration, cleanerCount);
     }
 }
